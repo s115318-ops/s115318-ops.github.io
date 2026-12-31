@@ -1,0 +1,8 @@
+import os, shutil
+
+files = os.listdir('.')
+print("Files in cwd:", files)
+
+if '123.txt' in files:
+    shutil.copyfile('123.txt', 'index.html')
+    print("Copied 123.txt to index.html, size:", os.path.getsize('index.html'))
