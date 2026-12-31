@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>薯條好吃</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+        body {
+            font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+            background: #14171a;
+            color: #fff;
+            margin: 0;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            max-width: 920px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #ffcf33;
+            text-shadow: 2px 2px 0 #9e1414;
+        }
+
+        .hud { display: flex; gap: 8px; flex-wrap: wrap; }
+        .hud-box {
+            background: rgba(0,0,0,0.68);
+            border: 2px solid #455a64;
+            border-radius: 8px;
+            padding: 4px 12px;
+            text-align: center;
+            font-size: 11px;
+            min-width: 72px;
+        }
+        .hud-box b {
+            display: block;
+            font-size: 16px;
+            color: #ffcf33;
+            font-variant-numeric: tabular-nums;
+        }
+        .hud-box.danger b { color: #ff5252; animation: pulseRed 0.6s infinite alternate; }
+
+        /* 流程指示條 */
+        .steps-bar {
+            width: 100%;
+            max-width: 920px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .step-pill {
+            background: #263238;
+            color: #b0bec5;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .step-pill.active {
+            background: #d32f2f;
+            color: #fff;
+            transform: scale(1.06);
+            box-shadow: 0 0 10px rgba(211, 47, 47, 0.7);
+        }
+
+        /* === 主舞台：經典速食店走道視角 === */
+        .stage {
+            width: 100%;
+            max-width: 920px;
+            height: 440px;
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 4px solid #37474f;
+            box-shadow: 0 22px 55px rgba(0,0,0,0.75);
+            background: linear-gradient(180deg, #90a4ae 0%, #607d8b 38%, #37474f 68%, #b86a3a 68%, #8d4925 100%);
+        }
+
+        .ceiling-lights {
+            position: absolute;
+            top: 0; left: 36%; right: 16%;
+            height: 180px;
+            perspective: 180px;
+            pointer-events: none;
+        }
+        .light-panel {
+            width: 120px;
+            height: 26px;
+            background: #f5fbff;
+            box-shadow: 0 0 25px 10px rgba(255,255,255,0.65);
+            margin: 14px auto;
+            transform: rotateX(55deg);
+            border-radius: 3px;
+        }
+
+        .floor-tiles {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 32%;
+            background:
+                repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 54px),
+                repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 34px),
+                linear-gradient(180deg, #9e522d 0%, #c06c3e 100%);
+            z-index: 1;
+        }
+
+        .back-counter {
+            position: absolute;
+            bottom: 92px;
+            right: 0;
+            width: 380px;
+            height: 95px;
+            background: linear-gradient(180deg, #cfd8dc 0%, #78909c 25%, #263238 100%);
+            border-top: 5px solid #eceff1;
+            z-index: 2;
+        }
+
+        /* 左上角：KDS 點餐螢幕 */
+        .kds-screen {
+            position: absolute;
+            top: 10px;
+            left: 24px;
+            width: 156px;
+            height: 70px;
+            background: #0d1b2a;
+            border: 4px solid #1b263b;
+            border-radius: 6px;
+            padding: 6px;
+            z-index: 5;
+            transform: skewY(-6deg);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+        }
+        .kds-bar-yellow { height: 10px; background: #ffeb3b; border-radius: 2px; margin-bottom: 4px; }
+        .kds-bar-red { height: 10px; width: 72%; background: #ef5350; border-radius: 2px; margin-bottom: 4px; }
+        .kds-bar-green { height: 8px; width: 52%; background: #66bb6a; border-radius: 2px; }
+
+        /* 左側上方：不鏽鋼抽油煙機罩 */
+        .range-hood {
+            position: absolute;
+            top: 74px;
+            left: -10px;
+            width: 315px;
+            height: 76px;
+            background: linear-gradient(180deg, #90a4ae 0%, #cfd8dc 35%, #546e7a 100%);
+            border: 3px solid #263238;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 0 14px 24px rgba(0,0,0,0.45);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            padding-left: 20px;
+            gap: 14px;
+        }
+        .vent-col { display: flex; flex-direction: column; gap: 6px; }
+        .vent-slot { width: 40px; height: 6px; background: #263238; border-radius: 4px; }
+
+        .warmer-glow {
+            position: absolute;
+            top: 150px;
+            left: 0;
+            width: 340px;
+            height: 230px;
+            background: radial-gradient(ellipse at top left, rgba(255, 224, 130, 0.56), rgba(255, 179, 0, 0.16) 60%, transparent 80%);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* 左側：雙層薯條陳列架 */
+        .fry-rack {
+            position: absolute;
+            top: 184px;
+            left: 16px;
+            width: 226px;
+            height: 82px;
+            border: 3px solid #cfd8dc;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 6px 10px;
+            z-index: 5;
+            overflow: hidden;
+        }
+        .rack-box {
+            width: 28px;
+            height: 40px;
+            background: #d32f2f;
+            clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffcf33;
+            font-size: 11px;
+            font-weight: 900;
+            animation: popUp 0.25s ease-out;
+        }
+        .rack-box::before {
+            content: "";
+            position: absolute;
+            top: -12px;
+            left: 2px;
+            right: 2px;
+            height: 16px;
+            background: repeating-linear-gradient(90deg, #ffcf33 0 4px, #f5a623 4px 5px);
+            border-radius: 2px;
+        }
+
+        /* === 左下方：不鏽鋼油炸台 === */
+        .fryer-counter {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 390px;
+            height: 162px;
+            background: linear-gradient(180deg, #eceff1 0%, #b0bec5 22%, #607d8b 100%);
+            border-top: 6px solid #fff;
+            border-right: 4px solid #37474f;
+            z-index: 6;
+            box-shadow: 10px 0 24px rgba(0,0,0,0.4);
+        }
+
+        .fry-bin {
+            position: absolute;
+            top: 12px;
+            left: 110px;
+            width: 230px;
+            height: 86px;
+            background: #4e342e;
+            border: 4px solid #cfd8dc;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-end;
+            justify-content: center;
+            padding: 4px;
+            gap: 2px;
+            box-shadow: inset 0 10px 18px rgba(0,0,0,0.6);
+        }
+        .fry-stick {
+            width: 7px;
+            background: linear-gradient(90deg, #ffe066, #ffbf00);
+            border: 1px solid #c98e00;
+            border-radius: 2px;
+            animation: dropIn 0.2s ease-out;
+        }
+
+        /* 黃色鹽罐（已移除鹽量上限提醒條） */
+        .yellow-shaker {
+            position: absolute;
+            bottom: 24px;
+            left: 295px;
+            width: 44px;
+            height: 76px;
+            background: linear-gradient(90deg, #fbc02d, #ffeb3b, #f57f17);
+            border: 3px solid #263238;
+            border-radius: 10px 10px 14px 14px;
+            z-index: 9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 14px rgba(0,0,0,0.45);
+        }
+        .shaker-cap {
+            width: 30px;
+            height: 16px;
+            background: #cfd8dc;
+            border: 2px solid #263238;
+            border-radius: 6px 6px 2px 2px;
+            margin-top: -14px;
+        }
+        .yellow-shaker.shaking { animation: shakeShaker 0.14s infinite alternate; }
+
+        /* 當前正在裝填的紅色薯條盒 */
+        .active-carton {
+            position: absolute;
+            bottom: 72px;
+            left: 345px;
+            width: 78px;
+            height: 112px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            z-index: 10;
+            transition: transform 0.15s;
+        }
+        .active-carton.bounce { animation: cartonBounce 0.18s ease-out; }
+        .active-carton-fries {
+            width: 72px;
+            height: 54px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 1px;
+            margin-bottom: -16px;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .packed-stick {
+            width: 6px;
+            height: 38px;
+            background: linear-gradient(90deg, #ffe066, #ffbf00);
+            border: 1px solid #c98e00;
+            border-radius: 2px 2px 0 0;
+        }
+        .active-carton-body {
+            width: 68px;
+            height: 58px;
+            background: linear-gradient(180deg, #e52d27, #b31217);
+            clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffcf33;
+            font-weight: 900;
+            font-size: 16px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.45);
+            transition: width 0.2s, height 0.2s;
+        }
+        .active-carton-body.size-M { width: 76px; height: 64px; }
+        .active-carton-body.size-L { width: 84px; height: 70px; }
+
+        /* === 主角（白襯衫、紅領帶、深色黃帶圍裙） === */
+        .president {
+            position: absolute;
+            bottom: 58px;
+            left: 425px;
+            width: 185px;
+            height: 310px;
+            z-index: 5;
+            transform-origin: bottom center;
+            animation: idleBreath 2.6s ease-in-out infinite;
+        }
+        .president.scooping { animation: presScoopHold 0.34s ease-in-out infinite alternate; }
+        .president.act-fry { animation: presFry 0.45s ease-in-out; }
+        .president.act-salt { animation: presSalt 0.5s ease-in-out; }
+        .president.act-hit { animation: presHit 0.45s ease-out; }
+
+        /* 店員被丟東西時的反應氣泡 */
+        .pres-react {
+            position: absolute;
+            top: -36px;
+            left: 8px;
+            background: #fff3e0;
+            color: #d84315;
+            border: 3px solid #d84315;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 13px;
+            font-weight: 900;
+            white-space: nowrap;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.15s, transform 0.15s;
+            z-index: 20;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+            pointer-events: none;
+        }
+        .pres-react.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .pres-head {
+            position: absolute;
+            top: 24px;
+            left: 34px;
+            width: 82px;
+            height: 86px;
+            background: #f6b385;
+            border: 3px solid #212121;
+            border-radius: 44% 46% 42% 48%;
+        }
+        .pres-hair {
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            width: 96px;
+            height: 46px;
+            background: linear-gradient(180deg, #ffeb99 0%, #e6b85c 100%);
+            border: 3px solid #212121;
+            border-radius: 50% 60% 25% 35%;
+            transform: rotate(-8deg);
+            z-index: 2;
+        }
+        .pres-eye {
+            position: absolute;
+            top: 40px;
+            left: 16px;
+            width: 10px;
+            height: 6px;
+            background: #212121;
+            border-radius: 50%;
+        }
+        .pres-mouth {
+            position: absolute;
+            top: 60px;
+            left: 12px;
+            width: 16px;
+            height: 10px;
+            background: #8d3b32;
+            border: 2px solid #212121;
+            border-radius: 50%;
+        }
+
+        .pres-shirt {
+            position: absolute;
+            top: 106px;
+            left: 32px;
+            width: 118px;
+            height: 126px;
+            background: #ffffff;
+            border: 3px solid #212121;
+            border-radius: 36px 40px 10px 10px;
+            transform: rotate(-8deg);
+        }
+        .red-tie {
+            position: absolute;
+            top: 2px;
+            left: 20px;
+            width: 18px;
+            height: 70px;
+            background: #d32f2f;
+            border: 2px solid #212121;
+            clip-path: polygon(20% 0, 80% 0, 100% 82%, 50% 100%, 0 82%);
+        }
+
+        .pres-apron {
+            position: absolute;
+            top: 138px;
+            left: 26px;
+            width: 124px;
+            height: 158px;
+            background: #263238;
+            border: 3px solid #111;
+            border-radius: 8px 18px 4px 4px;
+            transform: rotate(-6deg);
+        }
+        .apron-strap-top {
+            position: absolute;
+            top: -38px;
+            left: 44px;
+            width: 12px;
+            height: 46px;
+            background: #ffca28;
+            border: 2px solid #212121;
+            transform: rotate(-18deg);
+        }
+        .apron-strap-waist {
+            position: absolute;
+            top: 52px;
+            left: -4px;
+            right: -4px;
+            height: 12px;
+            background: #ffca28;
+            border: 2px solid #212121;
+        }
+
+        .pres-arm {
+            position: absolute;
+            top: 136px;
+            left: -48px;
+            width: 112px;
+            height: 32px;
+            background: #ffffff;
+            border: 3px solid #212121;
+            border-radius: 16px;
+            transform-origin: right center;
+            transform: rotate(-14deg);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+        }
+        .scoop-metal {
+            width: 56px;
+            height: 34px;
+            background: linear-gradient(180deg, #eceff1, #90a4ae);
+            border: 3px solid #212121;
+            border-radius: 18px 4px 4px 18px;
+            margin-left: -40px;
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        .scoop-pile {
+            position: absolute;
+            top: -14px;
+            width: 44px;
+            height: 18px;
+            background: repeating-linear-gradient(90deg, #ffea8a 0 5px, #ffbe0b 5px 7px);
+            border: 2px solid #c98e00;
+            border-radius: 6px 6px 2px 2px;
+            opacity: 0;
+            transition: opacity 0.1s;
+        }
+        .president.scooping .scoop-pile { opacity: 1; }
+
+        /* === 等待與催促的顧客（右側） === */
+        .customer {
+            position: absolute;
+            bottom: 85px;
+            right: 42px;
+            width: 120px;
+            height: 220px;
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: idleBreath 2.2s ease-in-out infinite reverse;
+        }
+        .customer.angry { animation: angryShake 0.25s infinite alternate; }
+        .customer.tasting { animation: tastingChew 0.28s infinite alternate; }
+
+        .cust-bubble {
+            position: absolute;
+            top: -46px;
+            right: -12px;
+            min-width: 150px;
+            background: #fff;
+            color: #212121;
+            border: 3px solid #212121;
+            border-radius: 14px;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 900;
+            text-align: center;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+        }
+        .cust-bubble::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            right: 36px;
+            border-width: 10px 8px 0 8px;
+            border-style: solid;
+            border-color: #212121 transparent transparent transparent;
+        }
+        .cust-bubble.urgent {
+            background: #ffebee;
+            border-color: #d32f2f;
+            color: #b71c1c;
+        }
+        .cust-bubble.tasty {
+            background: #e8f5e9;
+            border-color: #2e7d32;
+            color: #1b5e20;
+        }
+
+        .patience-wrap {
+            position: absolute;
+            top: -6px;
+            width: 90px;
+            height: 10px;
+            background: #263238;
+            border: 2px solid #fff;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .patience-fill {
+            height: 100%;
+            width: 100%;
+            background: #4caf50;
+            transition: width 0.3s linear, background 0.3s;
+        }
+
+        .cust-face {
+            position: absolute;
+            top: 16px;
+            width: 74px;
+            height: 74px;
+            background: #ffd1a4;
+            border: 3px solid #212121;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+        }
+        .cust-body {
+            position: absolute;
+            top: 86px;
+            width: 86px;
+            height: 130px;
+            background: #1976d2;
+            border: 3px solid #212121;
+            border-radius: 30px 30px 0 0;
+        }
+
+        /* 飛行薯條、鹽粒、顧客丟過來的物品 */
+        .flying-fry {
+            position: absolute;
+            width: 9px;
+            height: 34px;
+            background: #ffcf33;
+            border: 1px solid #c98e00;
+            border-radius: 3px;
+            z-index: 25;
+            pointer-events: none;
+        }
+        .salt-grain {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            z-index: 25;
+            animation: saltDrop 0.65s linear forwards;
+        }
+        .thrown-item {
+            position: absolute;
+            font-size: 32px;
+            z-index: 30;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45));
+        }
+
+        /* 按鈕控制列 */
+        .controls {
+            width: 100%;
+            max-width: 920px;
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        @media (max-width: 640px) {
+            .controls { grid-template-columns: repeat(2, 1fr); }
+        }
+        button {
+            padding: 13px 10px;
+            font-size: 15px;
+            font-weight: 900;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.08s;
+            touch-action: manipulation;
+        }
+        button:active { transform: translateY(3px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #fry-btn { background: linear-gradient(180deg, #ff9800, #e65100); box-shadow: 0 4px 0 #a33700; }
+        #salt-btn { background: linear-gradient(180deg, #607d8b, #37474f); box-shadow: 0 4px 0 #263238; }
+        #scoop-btn { background: linear-gradient(180deg, #ef233c, #b31217); box-shadow: 0 4px 0 #7a090d; }
+        #next-btn { background: linear-gradient(180deg, #43a047, #2e7d32); box-shadow: 0 4px 0 #1b5e20; }
+
+        .toast {
+            width: 100%;
+            max-width: 920px;
+            margin-top: 10px;
+            background: #212529;
+            color: #ffcf33;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* 結算視窗 */
+        .result-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .result-card {
+            background: #fff8e1;
+            color: #212121;
+            max-width: 440px;
+            width: 100%;
+            border-radius: 16px;
+            border: 5px solid #d32f2f;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+        .result-title { color: #d32f2f; font-size: 26px; font-weight: 900; margin: 6px 0; }
+        .taste-review {
+            background: #fff3cd;
+            border: 2px dashed #d32f2f;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin: 8px 0;
+            font-size: 14px;
+            font-weight: bold;
+            color: #5d4037;
+        }
+        .score-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+        .score-table th, .score-table td { border-bottom: 1px solid #d7ccc8; padding: 6px 4px; }
+
+        .rules {
+            width: 100%;
+            max-width: 920px;
+            margin-top: 10px;
+            background: rgba(255,255,255,0.08);
+            border-left: 5px solid #ffcf33;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* 動畫關鍵影格 */
+        @keyframes idleBreath {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes angryShake {
+            0% { transform: translateX(-4px) rotate(-2deg); }
+            100% { transform: translateX(4px) rotate(2deg); }
+        }
+        @keyframes tastingChew {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-8px) scale(1.06, 0.94); }
+        }
+        @keyframes pulseRed {
+            from { transform: scale(1); }
+            to { transform: scale(1.12); }
+        }
+        @keyframes presScoopHold {
+            0%   { transform: translateX(-18px) rotate(-10deg); }
+            100% { transform: translateX(-6px) translateY(-10px) rotate(-3deg); }
+        }
+        @keyframes presFry {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateX(-14px) translateY(8px); }
+        }
+        @keyframes presSalt {
+            0%, 100% { transform: rotate(0deg); }
+            35% { transform: translateY(-12px) rotate(-6deg); }
+            70% { transform: translateY(-4px) rotate(4deg); }
+        }
+        @keyframes presHit {
+            0%   { transform: translateX(0) rotate(0deg); }
+            25%  { transform: translateX(-22px) rotate(-14deg) scale(0.95); }
+            55%  { transform: translateX(10px) rotate(6deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+        @keyframes shakeShaker {
+            0% { transform: rotate(-16deg) translateY(-8px); }
+            100% { transform: rotate(16deg) translateY(-14px); }
+        }
+        @keyframes cartonBounce {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.12, 0.9); }
+            100% { transform: scale(1); }
+        }
+        @keyframes dropIn {
+            0% { transform: translateY(-28px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes popUp {
+            0% { transform: scale(0.2); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes saltDrop {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(120px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>吃點好的</h1>
+        <div class="hud">
+            <div class="hud-box" id="timer-box">剩餘時間<b id="time-left">20s</b></div>
+            <div class="hud-box">已炸批次<b id="batch-count">0/6</b></div>
+            <div class="hud-box">鍋內 FRIES<b id="station-g">0g</b></div>
+            <div class="hud-box">已灑鹽 SALT<b id="salt-g">0.0g</b></div>
+            <div class="hud-box">目前目標<b id="target-g">S 74g</b></div>
+        </div>
+    </header>
+
+    <div class="steps-bar">
+        <div class="step-pill active" id="pill-fry">1. 油炸 FRY</div>
+        <div class="step-pill" id="pill-salt">2. 灑鹽 SALT</div>
+        <div class="step-pill" id="pill-pack">3. 長按鏟入 FILL</div>
+        <div class="step-pill" id="pill-weigh">4. 品嘗與計量 TASTE</div>
+    </div>
+
+    <main class="stage" id="stage">
+        <div class="ceiling-lights">
+            <div class="light-panel"></div>
+            <div class="light-panel" style="width:94px;height:20px;"></div>
+            <div class="light-panel" style="width:74px;height:15px;"></div>
+        </div>
+
+        <div class="floor-tiles"></div>
+        <div class="back-counter"></div>
+
+        <!-- 左上點餐螢幕 -->
+        <div class="kds-screen">
+            <div class="kds-bar-yellow"></div>
+            <div class="kds-bar-red"></div>
+            <div class="kds-bar-green"></div>
+        </div>
+
+        <!-- 金屬抽油煙機與保溫燈 -->
+        <div class="range-hood">
+            <div class="vent-col">
+                <div class="vent-slot"></div><div class="vent-slot"></div><div class="vent-slot"></div><div class="vent-slot"></div>
+            </div>
+            <div class="vent-col">
+                <div class="vent-slot"></div><div class="vent-slot"></div><div class="vent-slot"></div><div class="vent-slot"></div>
+            </div>
+        </div>
+        <div class="warmer-glow"></div>
+
+        <!-- 薯條陳列架 -->
+        <div class="fry-rack" id="fry-rack"></div>
+
+        <!-- 主角：白襯衫紅領帶 + 黃帶圍裙 + 滿載薯條鏟 -->
+        <div class="president" id="president">
+            <div class="pres-react" id="pres-react">哇啊！別丟啊！</div>
+            <div class="pres-hair"></div>
+            <div class="pres-head">
+                <div class="pres-eye"></div>
+                <div class="pres-mouth"></div>
+            </div>
+            <div class="pres-shirt">
+                <div class="red-tie"></div>
+            </div>
+            <div class="pres-apron">
+                <div class="apron-strap-top"></div>
+                <div class="apron-strap-waist"></div>
+            </div>
+            <div class="pres-arm">
+                <div class="scoop-metal">
+                    <div class="scoop-pile"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側：等待、催促與品嘗的顧客 -->
+        <div class="customer" id="customer">
+            <div class="cust-bubble" id="cust-bubble">我要 S、M、L 各一盒</div>
+            <div class="patience-wrap">
+                <div class="patience-fill" id="patience-fill"></div>
+            </div>
+            <div class="cust-face" id="cust-face">🙂</div>
+            <div class="cust-body"></div>
+        </div>
+
+        <!-- 左下：油炸台與鹽罐 -->
+        <div class="fryer-counter">
+            <div class="fry-bin" id="fry-bin"></div>
+            <div class="yellow-shaker" id="yellow-shaker">
+                <div class="shaker-cap"></div>
+            </div>
+        </div>
+
+        <!-- 正在裝填的紅色薯條盒 -->
+        <div class="active-carton" id="active-carton">
+            <div class="active-carton-fries" id="active-carton-fries"></div>
+            <div class="active-carton-body" id="active-carton-body">
+                <span>M</span>
+                <span style="font-size:10px;color:#fff;" id="carton-size-text">SIZE S</span>
+            </div>
+        </div>
+    </main>
+
+    <div class="controls">
+        <button id="fry-btn">油炸 +1 批</button>
+        <button id="salt-btn">灑鹽 +0.5g</button>
+        <button id="scoop-btn">長按鏟薯條</button>
+        <button id="next-btn">確認完成這盒</button>
+    </div>
+
+    <div class="toast" id="toast">動作很慢欸！請在 20 秒內完成 S、M、L 三盒薯條！</div>
+
+    <!-- 結算視窗 -->
+    <div class="result-modal" id="result-modal">
+        <div class="result-card">
+            <div style="font-size:12px;color:#795548;font-weight:bold;">你的稱號 YOUR TITLE</div>
+            <div class="result-title" id="result-title">薯條大統領</div>
+            <div style="font-size:32px;font-weight:900;" id="result-score">0 / 1000</div>
+            <div id="timeout-note" style="color:#d32f2f;font-size:13px;font-weight:bold;margin-top:4px;"></div>
+            <div class="taste-review" id="taste-review">顧客品嘗中...</div>
+            <table class="score-table">
+                <thead>
+                    <tr>
+                        <th>項目</th>
+                        <th>目標</th>
+                        <th>你的</th>
+                        <th>誤差</th>
+                    </tr>
+                </thead>
+                <tbody id="score-tbody"></tbody>
+            </table>
+            <button id="restart-btn" style="background:#d32f2f;width:100%;box-shadow:0 4px 0 #8f1111;">再挑戰一次</button>
+        </div>
+    </div>
+
+    <section class="rules" id="rules-text">
+        <b>📜 遊戲規則：</b>
+        1. <b>每局隨機目標</b>：每次開始都會重新設定 <b>S、M、L 三盒目標重量</b> 與 <b>隱藏鹽量目標</b>。
+        2. <b>油炸數量限制</b>：最多只能油炸 <b>6 批</b>，請妥善分配薯條重量。
+        3. <b>時間快到會丟東西！</b>：剩餘 8 秒內顧客會生氣朝店員丟東西，出餐後顧客會現場試吃並給出評價！
+    </section>
+
+    <script>
+        const MAX_FRY_BATCHES = 6;
+        const GAME_DURATION = 20;
+
+        let SIZES = [];
+        let saltTarget = 2.1;
+
+        let stationFries = [];
+        let totalStationG = 0;
+        let totalSaltG = 0;
+        let fryBatchesUsed = 0;
+        let currentSizeIndex = 0;
+        let currentBoxG = 0;
+        let results = [];
+        let scoopTimer = null;
+
+        let timeLeft = GAME_DURATION;
+        let countdownTimer = null;
+        let isGameOver = false;
+        let isTasting = false;
+        let reactTimer = null;
+
+        const stage = document.getElementById('stage');
+        const president = document.getElementById('president');
+        const presReact = document.getElementById('pres-react');
+        const customer = document.getElementById('customer');
+        const custBubble = document.getElementById('cust-bubble');
+        const custFace = document.getElementById('cust-face');
+        const patienceFill = document.getElementById('patience-fill');
+
+        const fryBtn = document.getElementById('fry-btn');
+        const fryBin = document.getElementById('fry-bin');
+        const fryRack = document.getElementById('fry-rack');
+        const shaker = document.getElementById('yellow-shaker');
+        const saltBtn = document.getElementById('salt-btn');
+        const scoopBtn = document.getElementById('scoop-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        const activeCarton = document.getElementById('active-carton');
+        const activeCartonFries = document.getElementById('active-carton-fries');
+        const activeCartonBody = document.getElementById('active-carton-body');
+        const cartonSizeText = document.getElementById('carton-size-text');
+        const toast = document.getElementById('toast');
+        const rulesText = document.getElementById('rules-text');
+
+        const timerBox = document.getElementById('timer-box');
+        const timeLeftEl = document.getElementById('time-left');
+        const batchCountEl = document.getElementById('batch-count');
+        const stationGEl = document.getElementById('station-g');
+        const saltGEl = document.getElementById('salt-g');
+        const targetGEl = document.getElementById('target-g');
+
+        const pills = {
+            fry: document.getElementById('pill-fry'),
+            salt: document.getElementById('pill-salt'),
+            pack: document.getElementById('pill-pack'),
+            weigh: document.getElementById('pill-weigh')
+        };
+
+        const URGE_MESSAGES = {
+            calm: ['我要 S、M、L 各一盒！', '拜託快點好嗎', '這麼慢幹嘛不去刷條碼就好'],
+            hurry: ['FAH', '搞什麼毛線', '我要上智元欸'],
+            angry: ['不是 我作業還沒寫欸', '電梯要等很久你知道嗎', '我不想爬14樓']
+        };
+
+        const THROW_ITEMS = ['🥤', '🧻', '🍟', '💢', '👟'];
+        const STAFF_REACTS = ['哇啊！別丟啊！', '好痛！馬上好！', '別砸臉啦！', '哎唷！別催了！'];
+
+        // 每次遊戲重新隨機設定目標重量與隱藏鹽量目標
+        function randomizeTargets() {
+            const sTarget = 60 + Math.floor(Math.random() * 31);      // 60 ~ 90g
+            const mTarget = 115 + Math.floor(Math.random() * 41);     // 115 ~ 155g
+            const lTarget = 155 + Math.floor(Math.random() * 41);     // 155 ~ 195g
+            SIZES = [
+                { name: 'S', target: sTarget },
+                { name: 'M', target: mTarget },
+                { name: 'L', target: lTarget }
+            ];
+            const totalW = sTarget + mTarget + lTarget;
+            // 依照本局總重隨機浮動鹽量目標（約 0.45% ~ 0.65%），不提前提示
+            const saltRatio = 0.0045 + Math.random() * 0.002;
+            saltTarget = Math.max(1.0, +(totalW * saltRatio).toFixed(1));
+
+            rulesText.innerHTML = `
+                <b>📜 本局規則：</b>
+                1. <b>本局隨機目標</b>：請在 20 秒內完成 <b>S（${sTarget}g）→ M（${mTarget}g）→ L（${lTarget}g）</b>（隱藏鹽量目標每次重新設定）。
+                2. <b>油炸數量限制</b>：最多只能油炸 <b>${MAX_FRY_BATCHES} 批</b>，請妥善分配薯條重量。
+                3. <b>時間快到會丟東西！</b>：剩餘 8 秒內顧客會生氣朝店員丟東西，出餐後顧客會現場試吃並給出評價！
+            `;
+        }
+
+        function setStep(step) {
+            Object.values(pills).forEach(p => p.classList.remove('active'));
+            if (pills[step]) pills[step].classList.add('active');
+        }
+
+        function updateHUD() {
+            timeLeftEl.textContent = timeLeft + 's';
+            batchCountEl.textContent = `${fryBatchesUsed}/${MAX_FRY_BATCHES}`;
+            stationGEl.textContent = Math.round(totalStationG) + 'g';
+            saltGEl.textContent = `${totalSaltG.toFixed(1)}g`;
+
+            fryBtn.disabled = fryBatchesUsed >= MAX_FRY_BATCHES || isGameOver || isTasting;
+            saltBtn.disabled = isGameOver || isTasting;
+            scoopBtn.disabled = isGameOver || isTasting;
+            nextBtn.disabled = isGameOver || isTasting;
+
+            if (!isTasting) {
+                const patiencePct = Math.max(0, (timeLeft / GAME_DURATION) * 100);
+                patienceFill.style.width = patiencePct + '%';
+                if (timeLeft <= 8) {
+                    patienceFill.style.background = '#f44336';
+                    timerBox.classList.add('danger');
+                    customer.classList.add('angry');
+                    custBubble.classList.add('urgent');
+                    custFace.textContent = '😡';
+                } else if (timeLeft <= 12) {
+                    patienceFill.style.background = '#ff9800';
+                    timerBox.classList.remove('danger');
+                    customer.classList.remove('angry');
+                    custBubble.classList.remove('urgent');
+                    custFace.textContent = '😤';
+                } else {
+                    patienceFill.style.background = '#4caf50';
+                    timerBox.classList.remove('danger');
+                    customer.classList.remove('angry');
+                    custBubble.classList.remove('urgent');
+                    custFace.textContent = '🙂';
+                }
+            }
+
+            if (currentSizeIndex < SIZES.length) {
+                const s = SIZES[currentSizeIndex];
+                targetGEl.textContent = `${s.name} ${s.target}g`;
+                cartonSizeText.textContent = 'SIZE ' + s.name;
+                activeCartonBody.className = 'active-carton-body size-' + s.name;
+            }
+        }
+
+        // 顧客朝店員丟東西，店員做出閃躲與驚慌反應
+        function customerThrowItem() {
+            if (isGameOver || isTasting) return;
+            const item = document.createElement('div');
+            item.className = 'thrown-item';
+            item.textContent = THROW_ITEMS[Math.floor(Math.random() * THROW_ITEMS.length)];
+            item.style.right = '120px';
+            item.style.bottom = '195px';
+            stage.appendChild(item);
+
+            const anim = item.animate([
+                { transform: 'translate(0, 0) rotate(0deg)' },
+                { transform: 'translate(-130px, -95px) rotate(-180deg)' },
+                { transform: 'translate(-250px, -25px) rotate(-360deg)' }
+            ], {
+                duration: 520,
+                easing: 'cubic-bezier(0.25, 0.7, 0.35, 1)'
+            });
+
+            anim.onfinish = () => {
+                item.remove();
+                if (isGameOver || isTasting) return;
+
+                president.classList.remove('act-hit');
+                void president.offsetWidth;
+                president.classList.add('act-hit');
+
+                presReact.textContent = STAFF_REACTS[Math.floor(Math.random() * STAFF_REACTS.length)];
+                presReact.classList.add('show');
+                if (reactTimer) clearTimeout(reactTimer);
+                reactTimer = setTimeout(() => presReact.classList.remove('show'), 950);
+            };
+        }
+
+        function startTimer() {
+            if (countdownTimer) clearInterval(countdownTimer);
+            countdownTimer = setInterval(() => {
+                if (isGameOver || isTasting) return;
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateHUD();
+                    startCustomerTasting(true);
+                    return;
+                }
+                if (timeLeft % 4 === 0) {
+                    const list = timeLeft <= 8 ? URGE_MESSAGES.angry : (timeLeft <= 12 ? URGE_MESSAGES.hurry : URGE_MESSAGES.calm);
+                    custBubble.textContent = list[Math.floor(Math.random() * list.length)];
+                }
+                // 時間快到（≤ 8 秒）時，每 2 秒朝店員丟東西
+                if (timeLeft <= 8 && timeLeft % 2 === 0) {
+                    customerThrowItem();
+                }
+                updateHUD();
+            }, 1000);
+        }
+
+        function fryBatch() {
+            if (isGameOver || isTasting) return;
+            if (fryBatchesUsed >= MAX_FRY_BATCHES) {
+                toast.textContent = `⚠️ 已經炸滿上限 ${MAX_FRY_BATCHES} 批了，沒有多餘薯條啦！`;
+                return;
+            }
+            setStep('fry');
+            fryBatchesUsed++;
+            president.classList.remove('act-fry', 'act-salt');
+            void president.offsetWidth;
+            president.classList.add('act-fry');
+
+            for (let i = 0; i < 10; i++) {
+                const w = 6 + Math.random() * 5;
+                stationFries.push(w);
+                totalStationG += w;
+
+                const stick = document.createElement('div');
+                stick.className = 'fry-stick';
+                stick.style.height = (22 + Math.random() * 20) + 'px';
+                stick.style.transform = `rotate(${(Math.random() * 24 - 12).toFixed(1)}deg)`;
+                fryBin.appendChild(stick);
+            }
+            updateHUD();
+            toast.textContent = fryBatchesUsed >= MAX_FRY_BATCHES
+                ? `這是最後一批薯條（${MAX_FRY_BATCHES}/${MAX_FRY_BATCHES}），省著點用！`
+                : `炸好第 ${fryBatchesUsed}/${MAX_FRY_BATCHES} 批金黃薯條！`;
+        }
+        fryBtn.addEventListener('click', fryBatch);
+
+        // 灑鹽（無上限提示、不鎖按鈕）
+        saltBtn.addEventListener('click', () => {
+            if (isGameOver || isTasting) return;
+            setStep('salt');
+            totalSaltG = +(totalSaltG + 0.5).toFixed(1);
+            updateHUD();
+
+            president.classList.remove('act-fry', 'act-salt');
+            void president.offsetWidth;
+            president.classList.add('act-salt');
+
+            shaker.classList.add('shaking');
+            setTimeout(() => shaker.classList.remove('shaking'), 450);
+
+            for (let i = 0; i < 18; i++) {
+                const g = document.createElement('div');
+                g.className = 'salt-grain';
+                g.style.left = (120 + Math.random() * 210) + 'px';
+                g.style.top = '230px';
+                g.style.animationDelay = (Math.random() * 0.2) + 's';
+                stage.appendChild(g);
+                setTimeout(() => g.remove(), 900);
+            }
+            toast.textContent = `唰唰唰～ 已灑上 ${totalSaltG.toFixed(1)}g 的海鹽。`;
+        });
+
+        function scoopOnceBatch() {
+            if (isGameOver || isTasting) { stopScooping(); return; }
+            if (stationFries.length === 0) {
+                stopScooping();
+                toast.textContent = fryBatchesUsed >= MAX_FRY_BATCHES
+                    ? '⚠️ 薯條全部用光了，按「確認完成這盒」直接結算吧！'
+                    : '⚠️ 油炸槽空了！請先按「油炸 +1 批」。';
+                return;
+            }
+            setStep('pack');
+
+            const takeCount = Math.min(3 + Math.floor(Math.random() * 2), stationFries.length);
+            for (let i = 0; i < takeCount; i++) {
+                const w = stationFries.pop();
+                totalStationG = Math.max(0, totalStationG - w);
+                currentBoxG += w;
+                if (fryBin.lastElementChild) fryBin.removeChild(fryBin.lastElementChild);
+
+                const fly = document.createElement('div');
+                fly.className = 'flying-fry';
+                fly.style.left = (180 + Math.random() * 90) + 'px';
+                fly.style.bottom = '110px';
+                stage.appendChild(fly);
+
+                const targetX = 140 + Math.random() * 40;
+                const anim = fly.animate([
+                    { transform: 'translate(0, 0) rotate(0deg)' },
+                    { transform: `translate(${targetX * 0.5}px, -110px) rotate(${120 + Math.random() * 60}deg)` },
+                    { transform: `translate(${targetX}px, -25px) rotate(${260 + Math.random() * 60}deg)` }
+                ], {
+                    duration: 340 + i * 40,
+                    easing: 'cubic-bezier(0.25, 0.7, 0.35, 1)'
+                });
+
+                anim.onfinish = () => {
+                    fly.remove();
+                    const stick = document.createElement('div');
+                    stick.className = 'packed-stick';
+                    stick.style.transform = `rotate(${(Math.random() * 22 - 11).toFixed(1)}deg)`;
+                    activeCartonFries.appendChild(stick);
+
+                    activeCarton.classList.remove('bounce');
+                    void activeCarton.offsetWidth;
+                    activeCarton.classList.add('bounce');
+                };
+            }
+            updateHUD();
+            toast.textContent = `呼～ 整把鏟進 ${SIZES[currentSizeIndex].name} 號盒！（重量保密中）`;
+        }
+
+        function startScooping(e) {
+            if (e) e.preventDefault();
+            if (scoopTimer || isGameOver || isTasting) return;
+            president.classList.add('scooping');
+            scoopOnceBatch();
+            scoopTimer = setInterval(scoopOnceBatch, 260);
+        }
+
+        function stopScooping() {
+            president.classList.remove('scooping');
+            if (scoopTimer) {
+                clearInterval(scoopTimer);
+                scoopTimer = null;
+            }
+        }
+
+        scoopBtn.addEventListener('mousedown', startScooping);
+        scoopBtn.addEventListener('touchstart', startScooping, { passive: false });
+        window.addEventListener('mouseup', stopScooping);
+        window.addEventListener('touchend', stopScooping);
+        scoopBtn.addEventListener('mouseleave', stopScooping);
+
+        nextBtn.addEventListener('click', () => {
+            if (isGameOver || isTasting) return;
+            stopScooping();
+            if (currentBoxG <= 0 && (fryBatchesUsed < MAX_FRY_BATCHES || stationFries.length > 0)) {
+                toast.textContent = '⚠️ 盒子還是空的，快按住「長按鏟薯條」！';
+                return;
+            }
+            const s = SIZES[currentSizeIndex];
+            results.push({ name: s.name, target: s.target, actual: currentBoxG });
+
+            const box = document.createElement('div');
+            box.className = 'rack-box';
+            box.textContent = s.name;
+            fryRack.appendChild(box);
+
+            currentBoxG = 0;
+            activeCartonFries.innerHTML = '';
+            currentSizeIndex++;
+
+            if (currentSizeIndex < SIZES.length) {
+                custBubble.textContent = `好！接著我要 ${SIZES[currentSizeIndex].name} 號！`;
+                updateHUD();
+                toast.textContent = `上架完成！接著挑戰 ${SIZES[currentSizeIndex].name} 號盒（目標 ${SIZES[currentSizeIndex].target}g）。`;
+            } else {
+                startCustomerTasting(false);
+            }
+        });
+
+        // 顧客品嘗機制（先試吃再揭曉分數）
+        function startCustomerTasting(isTimeout) {
+            isTasting = true;
+            stopScooping();
+            presReact.classList.remove('show');
+            if (countdownTimer) clearInterval(countdownTimer);
+            setStep('weigh');
+            updateHUD();
+
+            customer.classList.remove('angry');
+            customer.classList.add('tasting');
+            custBubble.classList.remove('urgent', 'tasty');
+            custBubble.textContent = '（喀滋喀滋... 試吃中）';
+            custFace.textContent = '😋';
+            toast.textContent = '顧客正在現場品嘗你剛炸好的薯條...';
+
+            const saltDiff = totalSaltG - saltTarget;
+
+            setTimeout(() => {
+                customer.classList.remove('tasting');
+                let reviewText = '';
+                if (totalSaltG <= 0.5) {
+                    custFace.textContent = '😢';
+                    custBubble.textContent = '完全沒味道啊...';
+                    custBubble.classList.add('urgent');
+                    reviewText = '🧂 顧客評價：「你在吃水煮馬鈴薯嗎？完全沒放鹽！」';
+                } else if (saltDiff > 1.4) {
+                    custFace.textContent = '😖';
+                    custBubble.textContent = '咳咳！鹹死我啦！';
+                    custBubble.classList.add('urgent');
+                    reviewText = '🧂 顧客評價：「太鹹了啦！你要害我洗腎嗎！」';
+                } else if (Math.abs(saltDiff) <= 0.6) {
+                    custFace.textContent = '😍';
+                    custBubble.textContent = '天啊！超好吃！';
+                    custBubble.classList.add('tasty');
+                    reviewText = '🧂 顧客評價：「鹹淡剛剛好，外酥內軟，根本神作！」';
+                } else if (saltDiff < 0) {
+                    custFace.textContent = '😐';
+                    custBubble.textContent = '好像有點淡欸';
+                    reviewText = '🧂 顧客評價：「味道還行，但再灑一點鹽會更好。」';
+                } else {
+                    custFace.textContent = '😅';
+                    custBubble.textContent = '稍微有一點鹹喔';
+                    reviewText = '🧂 顧客評價：「有點偏鹹，需要配一杯可樂。」';
+                }
+
+                setTimeout(() => showResult(isTimeout, reviewText), 1000);
+            }, 1200);
+        }
+
+        function showResult(isTimeout, reviewText) {
+            isGameOver = true;
+            isTasting = false;
+            updateHUD();
+
+            let totalScore = 0;
+            const tbody = document.getElementById('score-tbody');
+            tbody.innerHTML = '';
+
+            for (let i = 0; i < SIZES.length; i++) {
+                const s = SIZES[i];
+                const found = results.find(r => r.name === s.name);
+                const actual = found ? found.actual : 0;
+                const diff = actual - s.target;
+                const pts = found ? Math.max(0, Math.round(280 - Math.abs(diff) * 4)) : 0;
+                totalScore += pts;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${s.name} 號盒</b></td>
+                        <td>${s.target}g</td>
+                        <td>${found ? actual.toFixed(1) + 'g' : '未完成'}</td>
+                        <td>${found ? (diff >= 0 ? '+' : '') + diff.toFixed(1) + 'g' : '-'}</td>
+                    </tr>`;
+            }
+
+            const saltDiff = totalSaltG - saltTarget;
+            const saltPts = Math.max(0, Math.round(160 - Math.abs(saltDiff) * 50));
+            totalScore += saltPts;
+            tbody.innerHTML += `
+                <tr>
+                    <td><b>總鹽量</b></td>
+                    <td>${saltTarget}g</td>
+                    <td>${totalSaltG.toFixed(1)}g</td>
+                    <td>${saltDiff >= 0 ? '+' : ''}${saltDiff.toFixed(1)}g</td>
+                </tr>`;
+
+            let title = '熱愛薯條的顧客';
+            if (totalScore >= 920) title = '👑 薯條大統領';
+            else if (totalScore >= 820) title = '薯條副大統領';
+            else if (totalScore >= 700) title = '薯條部長';
+            else if (totalScore >= 550) title = '炸場職人';
+            else if (totalScore >= 350) title = '新人店員';
+
+            document.getElementById('timeout-note').textContent = isTimeout ? '⏰ 時間到！顧客等不住了！' : `🎉 提早 ${timeLeft} 秒完成出餐！`;
+            document.getElementById('taste-review').textContent = reviewText;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-score').textContent = `${totalScore} / 1000`;
+            document.getElementById('result-modal').style.display = 'flex';
+        }
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            isGameOver = false;
+            isTasting = false;
+            stationFries = [];
+            totalStationG = 0;
+            totalSaltG = 0;
+            fryBatchesUsed = 0;
+            currentSizeIndex = 0;
+            currentBoxG = 0;
+            results = [];
+            timeLeft = GAME_DURATION;
+
+            fryBin.innerHTML = '';
+            fryRack.innerHTML = '';
+            activeCartonFries.innerHTML = '';
+            presReact.classList.remove('show');
+            custBubble.classList.remove('urgent', 'tasty');
+            custBubble.textContent = '我要 S、M、L 各一盒！';
+            document.getElementById('result-modal').style.display = 'none';
+
+            randomizeTargets();
+            fryBatch();
+            fryBatch();
+            updateHUD();
+            startTimer();
+        });
+
+        // 遊戲開場
+        randomizeTargets();
+        fryBatch();
+        fryBatch();
+        updateHUD();
+        startTimer();
+    </script>
+</body>
+</html>
